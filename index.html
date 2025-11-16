@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whatzitt?</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Asul:wght@400;700&family=Faculty+Glyphic&family=Gemunu+Libre:wght@200..800&family=New+Amsterdam&family=Pixelify+Sans:wght@400..700&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family: 'Asul','New Amsterdam';;
+                }
+            .whatzitt-container {
+                height: 100vh;
+                width:  100vw;
+                text-align: center;
+                background-color: #111;
+                color:goldenrod;
+                border-radius: 1em;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3%;
+                box-shadow: inset 0 4px 8px rgb(137, 107, 19);
+                }
+            .whatzitt-title {     font-size:  2rem;   font-weight: 600;               }
+            .whatzitt-logo {      max-width:  7rem;   filter: drop-shadow(-2px -2px 5px rgba(24, 152, 232, 0.652));                 }
+            .whatzitt-headline {  font-size:  3rem;   font-weight: 700;
+                }
+            .score-display {
+                padding: 15px; 
+                background-color: #000000;
+                border: thin solid goldenrod;
+                border-radius: 8px;
+                display: inline-block;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .score-display      {  font-size: 1.2rem;   }
+            .score-display h3   {   color: rgb(244, 201, 92);  margin-bottom: 10px;  }
+            .score-label        { font-size: 2rem;           }
+            .score-tries        {                   font-weight: bold;  color: #48a5e8;            }
+            .score-correct      {                   font-weight: bold;  color: #08d538;}
+            .score-accuracy     {                   font-weight: bold;  color: #a7ff05;}
+            .redirect-msg       { font-size: 1.2rem;}
+            .redirect-countdown {                    font-weight: bold;     color: #dc3545;          }
+            .diy-link           { font-size: .75rem;       color:rgb(26, 110, 174); text-decoration: underline; }
+            .diy-text           { 
+                padding: 10px 18px;
+                background-color: white;
+                color:black;
+                font-family: 'Courier New', Courier, monospace;
+                font-weight: 700;
+                font-size:  10px;
+                text-align: left;
+                white-space: pre;
+                border: thick solid rgb(33, 51, 90);
+                }
+            .diy-text b  { 
+                font-weight: 900;
+                font-family: 'Courier New', Courier, monospace;
+                background-color: rgb(151, 255, 220);
+                padding: 2px;
+                }
+            .diy-text b i { 
+                font-weight: 900;
+                background-color: rgb(201, 255, 237);
+                color:rgba(0, 0, 0, 0.439);
+                font-style: normal;
+                }
+
+        </style>
+</head><body>
+    <div class="whatzitt-container">
+        <img class="whatzitt-logo" src="worldle.gif"    alt="Whatzitt Logo">
+        <h1   id="title" class="whatzitt-title">Jacobson Worldle Whatzitt</h1>
+        <h1   id="headline" class="whatzitt-headline">😊</h1>
+        <div  id="score-display" class="score-display">
+            <h3>Your History</h3>
+            <p class="score-label">Plays:       <span id="tries"     class="score-tries">0</span></p>
+            <p class="score-label">Wins:        <span id="correct"   class="score-correct">0</span></p>
+            <p class="score-label">Score:       <span id="accuracy"  class="score-accuracy">0%</span></p>
+            </div>
+        <p class="redirect-msg">Redirecting in  <span id="countdown" class="redirect-countdown">3</span> seconds...</p>
+        <p class="redirect-msg">If not redirected, <a id="redirect"  class="redirect-link" href="${redirectURL}">click here</a>.</p>
+        <p    id="diykey" class="diy-link" >Create your own whatzitt</p>
+        <div  id="diy"    class="diy-text" hidden >
+In email or webpage, create a few choices. Link each one separately to this url:
+
+              <b>https://whatzitt.web.app?g=<i>[code]</i>&u=<i>[url]</i>&t=<i>[title]</i></b>
+<br>
+<b>g</b> = guess code. 
+    'g=x' for the correct answer, or anything else for wrong answers.
+
+optional: <b>u</b> = redirect url, to illustrate the answer. 
+    'u=https://youtu.be/V1bFr2SWP1I' takes 'em over the rainbow
+
+optional: <b>t</b> = custom title. 
+    't=Guessing%20is%20Fun' URL-encode spaces or special characters.    
+
+
+    <a href="https://whatzitt.web.app?g=x&u=https://youtu.be/V1bFr2SWP1I&t=Guessing%20is%20Fun">https://whatzitt.web.app?g=x&u=https://youtu.be/V1bFr2SWP1I&t=Guessing%20is%20Fun</a>
+    </div>
+        </div>
+    </div>
+    
+    <script>
+const 
+    defaultRedirect = "https://www.youtube.com/watch?v=84BeVq2Jm88",
+    urlParams = new URLSearchParams(window.location.search),
+    title          = urlParams.get('t') ?? "Jacobson Worldle Whatzitt",
+    redirectURL    = urlParams.get('u') ?? defaultRedirect,
+    pause = parseInt(urlParams.get('p')) || 102,
+    guess          = urlParams.get('g'),
+    correct = guess?.startsWith('x'),
+    dom ={
+        title:    document.getElementById('title'),
+        headline: document.getElementById('headline'),
+        body:     document.body,
+        wins:     document.getElementById('correct'),
+        tries:    document.getElementById('tries'),
+        accuracy: document.getElementById('accuracy'),
+        countdown:document.getElementById('countdown'),
+        redirect: document.getElementById('redirect'),
+        diykey:   document.getElementById('diykey'),
+        diy:      document.getElementById('diy')
+        };
+
+let
+    tries = parseInt(localStorage.getItem('whatzitt-tries'  )) ||0,
+    wins  = parseInt(localStorage.getItem('whatzitt-correct')) ||0;
+
+dom.headline.textContent       = correct? 'Right!😊' : guess? 'Wrong 😔' : '🤔';
+dom.headline.style.color       = correct? '#28a745'  : guess? '#dc3545'   : '#333';
+dom.body.style.backgroundColor = correct? '#d4edda'  : guess? '#f8d7da'   : '#ffffff';
+
+if (guess)   localStorage.setItem('whatzitt-tries', tries++);
+if (correct) localStorage.setItem('whatzitt-correct', wins++);
+    
+dom.tries.textContent = tries;
+dom.wins.textContent = wins;
+dom.accuracy.textContent = (tries>0? Math.round((wins/tries)*100) :0)+'%';
+dom.redirect.href = redirectURL;
+
+const timer = seconds => {
+    dom.countdown.textContent = seconds;
+    if ( seconds >0) return setTimeout( () => timer( seconds -1), 1000 );
+    const newTab = window.open( redirectURL, '_blank');
+    if ( !newTab || newTab.closed ) 
+        window.location.assign( redirectURL );
+    };
+
+timer( pause );
+
+dom.diykey.addEventListener('click', () => dom.diy.hidden= false );
+dom.title.innerText = document.title = title;
+    </script>
+</body>
+</html>
