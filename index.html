@@ -145,6 +145,12 @@ const
         diy:      document.getElementById('diy')
         };
 
+dom.title.innerText            = document.title = title;
+dom.message.innerText          = message;   
+dom.headline.innerText         = win? 'Right!😊' : 'Wrong 😔'; 
+dom.headline.style.color       = win? '#28a745'  : '#dc3545';
+dom.body.style.backgroundColor = win? '#d4edda'  : '#f8d7da';
+
 let
     tries = (parseInt(localStorage.getItem('whatzitt-tries')) || 0) + 1,
     wins  = (parseInt(localStorage.getItem('whatzitt-wins' )) || 0) + (win ? 1 : 0);
