@@ -44,7 +44,7 @@
             .score-display h3   {   color: rgb(244, 201, 92);  margin-bottom: 10px;  }
             .score-label        { font-size: 2rem;           }
             .score-tries        {                   font-weight: bold;  color: #48a5e8;            }
-            .score-correct      {                   font-weight: bold;  color: #08d538;}
+            .score-wins         {                   font-weight: bold;  color: #08d538;}
             .score-accuracy     {                   font-weight: bold;  color: #a7ff05;}
             .redirect-msg       { font-size: 1.2rem;}
             .redirect-countdown {                    font-weight: bold;     color: #dc3545;          }
@@ -79,49 +79,64 @@
         <img class="whatzitt-logo" src="worldle.gif"    alt="Whatzitt Logo">
         <h1   id="title" class="whatzitt-title">Jacobson Worldle Whatzitt</h1>
         <h1   id="headline" class="whatzitt-headline">😊</h1>
+        <h2   id="message"  class="whatzitt-subhead"></h2>
         <div  id="score-display" class="score-display">
             <h3>Your History</h3>
             <p class="score-label">Plays:       <span id="tries"     class="score-tries">0</span></p>
-            <p class="score-label">Wins:        <span id="correct"   class="score-correct">0</span></p>
+            <p class="score-label">Wins:        <span id="wins"      class="score-wins">0</span></p>
             <p class="score-label">Score:       <span id="accuracy"  class="score-accuracy">0%</span></p>
             </div>
         <p class="redirect-msg">Redirecting in  <span id="countdown" class="redirect-countdown">3</span> seconds...</p>
         <p class="redirect-msg">If not redirected, <a id="redirect"  class="redirect-link" href="${redirectURL}">click here</a>.</p>
         <p    id="diykey" class="diy-link" >Create your own whatzitt</p>
         <div  id="diy"    class="diy-text" hidden >
-In email or webpage, create a few choices. Link each one separately to this url:
+In your email or webpage, create a few choices. Link each one separately to this url:
 
-              <b>https://whatzitt.web.app?g=<i>[code]</i>&u=<i>[url]</i>&t=<i>[title]</i></b>
+        <b>https://whatzitt.web.app?win=<i>[true|false]</i>&title=<i>[text]</i>&message=<i>[text]</i>&u=<i>[url]</i>&pause=<i>[seconds]</i></b>
 <br>
-<b>g</b> = guess code. 
-    'g=x' for the correct answer, or anything else for wrong answers.
+All parameters are optional. All can be abbreviated to a single letter. Use '+' for spaces in text.
 
-optional: <b>u</b> = redirect url, to illustrate the answer. 
-    'u=https://youtu.be/V1bFr2SWP1I' takes 'em over the rainbow
+<b>win</b> set true only on a correct answer. (any value other than 'false' is true)
+            default: false
+            example: 'w=true'
 
-optional: <b>t</b> = custom title. 
-    't=Guessing%20is%20Fun' URL-encode spaces or special characters.    
+<b>title</b> = set the page title text and tab label
+            default: "Jacobson Worldle Whatzitt"
+            example: 't=Guessing+Is+Fun' 
+
+<b>message</b> = custom message. 
+            default: no message
+            example: 'm=Have+Fun+Guessing'  
+
+<b>pause</b> = number of seconds before redirect
+            default: 7 + 1/4s (250 msec) for each character in the message
+            example: 'p=10'
+
+<b>URL-encode</b> = redirect url, to illustrate the answer. 
+            default: 'https://www.youtube.com/shorts/3XzzbvWxjnY'  (whatzitt promo)
+            example: 'u=https://youtu.be/V1bFr2SWP1I' takes 'em over the rainbow
 
 
-    <a href="https://whatzitt.web.app?g=x&u=https://youtu.be/V1bFr2SWP1I&t=Guessing%20is%20Fun">https://whatzitt.web.app?g=x&u=https://youtu.be/V1bFr2SWP1I&t=Guessing%20is%20Fun</a>
+    <a href="https://whatzitt.web.app?w=truex&u=https://youtu.be/V1bFr2SWP1I&t=I+Love+WhatzItt">https://whatzitt.web.app?w=truex&u=https://youtu.be/V1bFr2SWP1I&t=I+Love+WhatzItt</a>
     </div>
         </div>
     </div>
     
     <script>
 const 
-    defaultRedirect = "https://www.youtube.com/watch?v=84BeVq2Jm88",
+    defaultRedirect = "https://www.youtube.com/shorts/3XzzbvWxjnY",
     urlParams = new URLSearchParams(window.location.search),
-    title          = urlParams.get('t') ?? "Jacobson Worldle Whatzitt",
-    redirectURL    = urlParams.get('u') ?? defaultRedirect,
-    pause = parseInt(urlParams.get('p')) || 102,
-    guess          = urlParams.get('g'),
-    correct = guess?.startsWith('x'),
+    title          = urlParams.get('t') ?? urlParams.get('title'  ) ?? "Jacobson Worldle Whatzitt",
+    message        = urlParams.get('m') ?? urlParams.get('message') ?? "",
+    redirectURL    = urlParams.get('u') ?? urlParams.get('url'    ) ?? defaultRedirect,
+    pause = parseInt(urlParams.get('p') ?? urlParams.get('pause') ) || (7 + message?.length/4),  // NaN is falsey but not nullish
+    win            = urlParams.get('w') ?? urlParams.get('win'    ),
     dom ={
         title:    document.getElementById('title'),
         headline: document.getElementById('headline'),
+        message:  document.getElementById('message'),
         body:     document.body,
-        wins:     document.getElementById('correct'),
+        wins:     document.getElementById('wins'),
         tries:    document.getElementById('tries'),
         accuracy: document.getElementById('accuracy'),
         countdown:document.getElementById('countdown'),
@@ -130,25 +145,30 @@ const
         diy:      document.getElementById('diy')
         };
 
+dom.title.innerText            = document.title = title;
+dom.message.innerText          = message;   
+dom.headline.innerText         = win? 'Right!😊' : 'Wrong 😔'; 
+dom.headline.style.color       = win? '#28a745'  : '#dc3545';
+dom.body.style.backgroundColor = win? '#d4edda'  : '#f8d7da';
+
 let
     tries = parseInt(localStorage.getItem('whatzitt-tries'  )) ||0,
-    wins  = parseInt(localStorage.getItem('whatzitt-correct')) ||0;
-
-dom.headline.textContent       = correct? 'Right!😊' : guess? 'Wrong 😔' : '🤔';
-dom.headline.style.color       = correct? '#28a745'  : guess? '#dc3545'   : '#333';
-dom.body.style.backgroundColor = correct? '#d4edda'  : guess? '#f8d7da'   : '#ffffff';
-
-if (guess)   localStorage.setItem('whatzitt-tries', tries++);
-if (correct) localStorage.setItem('whatzitt-correct', wins++);
+    wins  = parseInt(localStorage.getItem('whatzitt-wins')) ||0;
+if( win ) wins++;
+          tries++;
+localStorage.setItem('whatzitt-tries', tries);
+localStorage.setItem('whatzitt-wins' , wins );
     
 dom.tries.textContent = tries;
 dom.wins.textContent = wins;
 dom.accuracy.textContent = (tries>0? Math.round((wins/tries)*100) :0)+'%';
 dom.redirect.href = redirectURL;
 
+let interrupt;
+
 const timer = seconds => {
     dom.countdown.textContent = seconds;
-    if ( seconds >0) return setTimeout( () => timer( seconds -1), 1000 );
+    if ( seconds >0) return interrupt = setTimeout( () => timer( seconds -1), 1000 );
     const newTab = window.open( redirectURL, '_blank');
     if ( !newTab || newTab.closed ) 
         window.location.assign( redirectURL );
@@ -156,8 +176,7 @@ const timer = seconds => {
 
 timer( pause );
 
-dom.diykey.addEventListener('click', () => dom.diy.hidden= false );
-dom.title.innerText = document.title = title;
+dom.diykey.addEventListener('click', () =>{   dom.diy.hidden= false; clearTimeout(interrupt);} );
     </script>
 </body>
 </html>
