@@ -1,0 +1,7 @@
+*.log
+.firebase/**
+.*
+*/*.log
+!.gitignore
+!.github/
+gha-creds-*.json

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Whatzitt?</title>
+    <title>Worldle Site-Seeing WhatzItt</title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Asul:wght@400;700&family=Faculty+Glyphic&family=Gemunu+Libre:wght@200..800&family=New+Amsterdam&family=Pixelify+Sans:wght@400..700&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
     <style>
@@ -14,7 +14,7 @@
             font-family: 'Asul','New Amsterdam';;
             }
         .whatzitt-container {
-            height: 100vh;
+            min-height: 100vh;
             width:  100vw;
             text-align: center;
             background-color: #111;
@@ -30,8 +30,9 @@
             }
         .whatzitt-title {     font-size:  2rem;   font-weight: 600;               }
         .whatzitt-logo {      max-width:  7rem;   filter: drop-shadow(-2px -2px 5px rgba(24, 152, 232, 0.652));                 }
-        .whatzitt-headline {  font-size:  3rem;   font-weight: 700;
+        .whatzitt-headline {  font-size:  3rem;   font-weight: 700; margin-top: .8lh;
             }
+        .whatzitt-subhead { margin-bottom: .8lh; }
         .score-display {
             padding: 15px; 
             background-color: #000000;
@@ -46,39 +47,64 @@
         .score-tries        {                   font-weight: bold;  color: #48a5e8;            }
         .score-wins         {                   font-weight: bold;  color: #08d538;}
         .score-accuracy     {                   font-weight: bold;  color: #a7ff05;}
-        .redirect-msg       { font-size: 1.2rem;}
+        .redirect-msg       { font-size: .72rem;}
+        .redirect-timing    { margin-top: 1rem; }
+        .redirect-fallback  { font-size: .432rem; }
         .redirect-countdown {                    font-weight: bold;     color: #dc3545;          }
-        .diy-link           { font-size: .75rem;       color:rgb(26, 110, 174); text-decoration: underline; }
-        .diy-text           { 
-            padding: 10px 18px;
-            background-color: white;
-            color:black;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: 700;
-            font-size:  10px;
+        .diy-link {
+            margin-top: 1rem;
+            position: relative;
+            top: 3dvh;
+            padding: .5rem 1rem;
+            font-size: .75rem;
+            color: #111;
+            cursor: pointer;
+            background: lightsteelblue;
+            border: 1px solid lightsteelblue;
+            border-radius: .35rem;
+        }
+        .whatzitt-container.creating { justify-content: flex-start; gap: .75rem; }
+        .whatzitt-container.creating > :not(.whatzitt-logo):not(.whatzitt-title):not(#diy) { display: none; }
+        .diy-text {
+            width: min(100%, 42rem);
+            margin: 1rem auto;
+            padding: 1rem;
+            background: #dbe6f2;
+            color: #111;
             text-align: left;
-            white-space: pre;
             border: thick solid rgb(33, 51, 90);
-            }
-        .diy-text b  { 
-            font-weight: 900;
-            font-family: 'Courier New', Courier, monospace;
-            background-color: rgb(151, 255, 220);
-            padding: 2px;
-            }
-        .diy-text b i { 
-            font-weight: 900;
-            background-color: rgb(201, 255, 237);
-            color:rgba(0, 0, 0, 0.439);
-            font-style: normal;
-            }
-
+            border-radius: .5rem;
+        }
+        .diy-text h2 { margin-bottom: .75rem; }
+        .diy-text label { display: block; margin: .5rem 0; font-size: .7rem; }
+        .diy-text input:not([type="checkbox"]) {
+            display: block;
+            width: 100%;
+            padding: .4rem;
+            font-size: 1rem;
+            color: #111;
+        }
+        .diy-text .answer-input:placeholder-shown:not(:focus) { background: #eee; }
+        .answer-message-row { display: flex; }
+        .diy-text input.answer-prefix { width: calc(5ch + .8rem + 4px); flex: none; }
+        .diy-text input.answer-message { width: 0; min-width: 0; flex: 1 1 0; }
+        @supports (field-sizing: content) {
+            .diy-text input.answer-prefix { field-sizing: content; width: auto; }
+        }
+        .diy-answer { margin: 1rem 0; }
+        .diy-answer-header { display: flex; align-items: center; gap: 1rem; }
+        .diy-text .correct-label { display: inline-flex; align-items: center; gap: .3rem; }
+        .diy-preview { margin-top: .75rem; padding: .75rem; border: 1px solid #aaa; overflow-wrap: anywhere; }
+        .diy-preview ul { padding-left: 1.5rem; }
+        .diy-text button { padding: .5rem 1rem; cursor: pointer; border: 1px solid #333; border-radius: .25rem; }
+        .diy-actions { display: flex; justify-content: center; gap: 3rem; }
+        .diy-status { min-height: 1.5em; margin-top: .5rem; }
     </style>
 </head>
 <body>
     <div class="whatzitt-container">
+        <h1   id="title" class="whatzitt-title">Worldle Site-Seeing WhatzItt</h1>
         <img class="whatzitt-logo" src="worldle.gif"    alt="Whatzitt Logo">
-        <h1   id="title" class="whatzitt-title">Jacobson Worldle Whatzitt</h1>
         <h1   id="headline" class="whatzitt-headline">😊</h1>
         <h2   id="message"  class="whatzitt-subhead"></h2>
         <div  id="score-display" class="score-display">
@@ -87,38 +113,35 @@
             <p class="score-label">Wins:        <span id="wins"      class="score-wins">0</span></p>
             <p class="score-label">Score:       <span id="accuracy"  class="score-accuracy">0%</span></p>
             </div>
-        <p class="redirect-msg">Redirecting in  <span id="countdown" class="redirect-countdown">3</span> seconds...</p>
-        <p class="redirect-msg">If not redirected, <a id="redirect"  class="redirect-link" href="${redirectURL}">click here</a>.</p>
-        <p    id="diykey" class="diy-link" >Create your own whatzitt</p>
+        <p class="redirect-msg redirect-timing">Redirecting in  <span id="countdown" class="redirect-countdown">3</span> seconds...</p>
+        <p class="redirect-msg redirect-fallback">If not redirected, <a id="redirect"  class="redirect-link" href="${redirectURL}">click here</a>.</p>
+        <button id="diykey" class="diy-link" type="button" aria-expanded="false" aria-controls="diy">CREATE YOUR OWN WHATZITT</button>
         <div  id="diy"    class="diy-text" hidden >
-In your email or webpage, create a few choices. Link each one separately to this url:
-
-        <b>https://whatzitt.web.app?win=<i>[true|false]</i>&title=<i>[text]</i>&message=<i>[text]</i>&u=<i>[url]</i>&pause=<i>[seconds]</i></b>
-<br>
-All parameters are optional. All can be abbreviated to a single letter. Use '+' for spaces in text.
-
-<b>win</b> set true only on a correct answer. (any value other than 'false' is true)
-            default: false
-            example: 'w=true'
-
-<b>title</b> = set the page title text and tab label
-            default: "Jacobson Worldle Whatzitt"
-            example: 't=Guessing+Is+Fun' 
-
-<b>message</b> = custom message. 
-            default: no message
-            example: 'm=Have+Fun+Guessing'  
-
-<b>pause</b> = number of seconds before redirect
-            default: 7 + 1/4s (250 msec) for each character in the message
-            example: 'p=10'
-
-<b>URL-encode</b> = redirect url, to illustrate the answer. 
-            default: 'https://www.youtube.com/shorts/3XzzbvWxjnY'  (whatzitt promo)
-            example: 'u=https://youtu.be/V1bFr2SWP1I' takes 'em over the rainbow
-
-
-    <a href="https://whatzitt.web.app?w=truex&u=https://youtu.be/V1bFr2SWP1I&t=I+Love+WhatzItt">https://whatzitt.web.app?w=truex&u=https://youtu.be/V1bFr2SWP1I&t=I+Love+WhatzItt</a>
+            <form id="diy-form">
+                <label>TITLE OF RESULTS PAGE
+                    <input id="diy-title" value="Worldle Site-Seeing WhatzItt">
+                </label>
+                <label>RESULTS TEXT
+                    <input id="diy-message" placeholder="No message">
+                </label>
+                <label>REDIRECT AUTOMATICALLY TO
+                    <input id="diy-url" type="url" required value="https://www.youtube.com/shorts/3XzzbvWxjnY">
+                </label>
+                <label>REDIRECT AFTER
+                    <input id="diy-pause" type="number" min="1" step="1" placeholder="Automatic (seconds)">
+                </label>
+                <div id="diy-answers"></div>
+                <div class="diy-actions">
+                    <button id="diy-preview-button" type="button" aria-expanded="false" aria-controls="diy-preview">PREVIEW</button>
+                    <button type="submit">DONE</button>
+                </div>
+                <div id="diy-preview" class="diy-preview" hidden></div>
+                <p id="diy-status" class="diy-status" role="status" aria-live="polite"></p>
+            </form>
+            <div id="diy-done" hidden>
+                <h2>Copied!</h2>
+                <p>Paste into your email directly below the riddle picture.</p>
+            </div>
             </div>
         </div>
     
@@ -126,11 +149,12 @@ All parameters are optional. All can be abbreviated to a single letter. Use '+' 
 const 
     defaultRedirect = "https://www.youtube.com/shorts/3XzzbvWxjnY",
     urlParams = new URLSearchParams(window.location.search),
-    title          = urlParams.get('t') ?? urlParams.get('title'  ) ?? "Jacobson Worldle WhatzItt",
+    title          = urlParams.get('t') ?? urlParams.get('title'  ) ?? "Worldle Site-Seeing WhatzItt",
     message        = urlParams.get('m') ?? urlParams.get('message') ?? "",
     redirectURL    = urlParams.get('u') ?? urlParams.get('url'    ) ?? defaultRedirect,
     pause = parseInt(urlParams.get('p') ?? urlParams.get('pause') ) || (7 + message?.length/4),  // NaN is falsey but not nullish
-    win            = urlParams.get('w') ?? urlParams.get('win'    ),
+    winParam       = urlParams.get('w') ?? urlParams.get('win'    ),
+    win            = Boolean(winParam && winParam !== 'false'),
     dom ={
         title:    document.getElementById('title'),
         headline: document.getElementById('headline'),
@@ -178,7 +202,126 @@ const timer = seconds => {
     };
 
 timer( pause );
-dom.diykey.addEventListener('click', () =>{   dom.diy.hidden= false; clearTimeout(interrupt);} );
+
+const diyForm = document.getElementById('diy-form');
+const diyAnswers = document.getElementById('diy-answers');
+const diyPreview = document.getElementById('diy-preview');
+const diyStatus = document.getElementById('diy-status');
+const diyTitle = document.getElementById('diy-title');
+const diyMessage = document.getElementById('diy-message');
+const diyUrl = document.getElementById('diy-url');
+const diyPause = document.getElementById('diy-pause');
+const diyPreviewButton = document.getElementById('diy-preview-button');
+const diyDone = document.getElementById('diy-done');
+
+function addAnswer() {
+    const number = diyAnswers.children.length + 1;
+    const answer = document.createElement('div');
+    answer.className = 'diy-answer';
+    answer.innerHTML = `
+        <div class="diy-answer-header">
+            <label for="answer-${number}">ANSWER ${number}</label>
+            <label class="correct-label"><input class="answer-correct" type="checkbox"> CORRECT</label>
+        </div>
+        <input id="answer-${number}" class="answer-input" placeholder="Enter an answer">
+        <label for="answer-message-${number}">RESULTS TEXT</label>
+        <div class="answer-message-row">
+            <input class="answer-prefix" value="Lose." readonly tabindex="-1" aria-hidden="true">
+            <input id="answer-message-${number}" class="answer-message">
+        </div>`;
+    diyAnswers.appendChild(answer);
+    answer.querySelector('.answer-message').placeholder = diyMessage.value || 'No message';
+}
+
+function updatePreview() {
+    diyStatus.textContent = '';
+    diyPreview.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = 'WHATZITT?';
+    diyPreview.appendChild(heading);
+    const list = document.createElement('ul');
+    for (const answer of diyAnswers.children) {
+        answer.querySelector('.answer-message').placeholder = diyMessage.value || 'No message';
+        const correct = answer.querySelector('.answer-correct').checked;
+        answer.querySelector('.answer-prefix').value = correct ? 'WIN!!' : 'Lose.';
+        const text = answer.querySelector('.answer-input').value.trim();
+        if (!text) continue;
+        const url = new URL('https://whatzitt.web.app');
+        if (correct) url.searchParams.set('win', 'true');
+        url.searchParams.set('title', diyTitle.value);
+        const message = answer.querySelector('.answer-message').value || diyMessage.value;
+        if (message) url.searchParams.set('message', message);
+        url.searchParams.set('u', diyUrl.value);
+        if (diyPause.value) url.searchParams.set('pause', diyPause.value);
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = url.href;
+        link.textContent = text;
+        item.appendChild(link);
+        list.appendChild(item);
+    }
+    diyPreview.appendChild(list);
+}
+
+addAnswer();
+updatePreview();
+diyForm.addEventListener('input', updatePreview);
+diyForm.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('input:not([type="checkbox"])')) {
+        event.preventDefault();
+        event.target.blur();
+    }
+});
+diyAnswers.addEventListener('focusout', event => {
+    const input = event.target;
+    if (input.classList.contains('answer-input') && input.value.trim() &&
+        input.closest('.diy-answer') === diyAnswers.lastElementChild) addAnswer();
+});
+diyPreviewButton.addEventListener('click', () => {
+    diyPreview.hidden = !diyPreview.hidden;
+    diyPreviewButton.setAttribute('aria-expanded', String(!diyPreview.hidden));
+});
+diyForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!diyPreview.querySelector('li')) {
+        diyStatus.textContent = 'Please enter at least one answer.';
+        return;
+    }
+    let redirect;
+    try {
+        redirect = new URL(diyUrl.value);
+    } catch (error) {
+        diyStatus.textContent = 'Please enter a valid redirect URL.';
+        return;
+    }
+    if (!['http:', 'https:'].includes(redirect.protocol)) {
+        diyStatus.textContent = 'The redirect URL must use http or https.';
+        return;
+    }
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        diyStatus.textContent = 'Formatted clipboard copying is unavailable in this browser.';
+        return;
+    }
+    const links = Array.from(diyPreview.querySelectorAll('a'));
+    const plainText = 'WHATZITT?\n' +
+        links.map(link => `- ${link.textContent}: ${link.href}`).join('\n');
+    try {
+        await navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([diyPreview.innerHTML], { type: 'text/html' }),
+            'text/plain': new Blob([plainText], { type: 'text/plain' })
+        })]);
+        diyForm.hidden = true;
+        diyDone.hidden = false;
+    } catch (error) {
+        diyStatus.textContent = 'Could not copy to the clipboard. Check clipboard permissions and try again.';
+    }
+});
+dom.diykey.addEventListener('click', () => {
+    dom.diy.hidden = false;
+    dom.diykey.setAttribute('aria-expanded', 'true');
+    dom.diy.parentElement.classList.add('creating');
+    clearTimeout(interrupt);
+});
 
         </script>
     </body>
